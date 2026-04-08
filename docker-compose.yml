@@ -1,0 +1,33 @@
+version: '3.8'
+
+services:
+  secureway-backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: secureway-backend
+    ports:
+      - "5001:5001"
+    environment:
+      NODE_ENV: production
+      PORT: 5001
+      FIREBASE_PROJECT_ID: ${FIREBASE_PROJECT_ID:-safesafar-e6efc}
+      # Firebase service account - set via environment variable or mount file
+      FIREBASE_SERVICE_ACCOUNT_JSON: ${FIREBASE_SERVICE_ACCOUNT_JSON}
+      OSRM_BASE_URLS: ${OSRM_BASE_URLS}
+    volumes:
+      # Optional: mount service account JSON file
+      # - ./serviceAccount.json:/app/serviceAccount.json:ro
+      - /app/node_modules
+    restart: unless-stopped
+    networks:
+      - secureway
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  secureway:
+    driver: bridge
